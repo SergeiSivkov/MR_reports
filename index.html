@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Инфографика: Финансовые результаты за Июль 2025</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F0F4F8;
+            color: #0D1B2A;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 100%;
+            overflow-x: hidden;
+            padding: 1rem;
+        }
+        @media (min-width: 768px) {
+            .container {
+                max-width: 1024px;
+                margin: auto;
+                padding: 2rem;
+            }
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .info-card {
+            background-color: #ffffff;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            padding: 1rem;
+            text-align: center;
+        }
+        .comment-card {
+            background-color: #ffffff;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            padding: 1.5rem;
+        }
+        .comment-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .comment-icon {
+            width: 40px;
+            height: 40px;
+            background-color: #B4C6D9;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-right: 1rem;
+        }
+        .comment-card ul {
+            text-align: justify;
+        }
+        .clean-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+        }
+        .clean-table th, .clean-table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid #E5E7EB;
+        }
+        .clean-table th {
+            text-align: left;
+            font-weight: 600;
+            color: #415A77;
+            background-color: #F8F9FA;
+        }
+        .clean-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        .good-change {
+            color: #4A90E2;
+        }
+        .bad-change {
+            color: #E66150;
+        }
+        .key-metric-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            color: #0D1B2A;
+            width: 100%;
+        }
+        .key-metric-percent-box {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            color: #0D1B2A;
+        }
+        .key-metric-box .metric-name {
+            font-weight: 600;
+        }
+        .key-metric-box .metric-value {
+            font-weight: 700;
+        }
+        .key-metric-percent-box .metric-percent {
+            font-weight: 600;
+        }
+        
+        /* New styles for better mobile experience */
+        @media (max-width: 767px) {
+            .table-heading th {
+                font-size: 0.7rem; /* Smaller font for table headers on mobile */
+                padding-left: 0.5rem;
+                padding-right: 0.5rem;
+            }
+            .table-cell {
+                font-size: 0.7rem; /* Smaller font for table cells */
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-4xl">
+        <header class="text-center mb-8">
+            <h1 class="text-2xl md:text-3xl font-bold text-[#0D1B2A] mb-1">Финансовые результаты: Июль 2025</h1>
+            <p class="text-base text-[#415A77]">Ключевая динамика: от плана к факту</p>
+        </header>
+
+        <section class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold text-center text-[#0D1B2A] mb-4">Сравнение: План vs. Факт</h2>
+            <p class="text-center text-[#415A77] mb-4 max-w-2xl mx-auto text-sm">Наглядное сопоставление выручки и валовой прибыли по трём сценариям: первоначальному плану, обновлённому прогнозу и достигнутому факту.</p>
+            <div class="chart-container h-80 md:h-96 max-h-96">
+                <canvas id="comparisonChart"></canvas>
+            </div>
+        </section>
+
+        <section class="mt-8">
+            <h2 class="text-xl font-bold text-center text-[#0D1B2A] mb-4">Анализ валовой маржинальности</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="info-card">
+                    <h3 class="text-base font-semibold text-[#415A77] mb-2">Первоначальный план</h3>
+                    <div class="relative w-full h-24 mx-auto mb-2">
+                        <canvas id="initialMarginChart"></canvas>
+                        <p class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/4 text-xl font-bold text-[#0D1B2A]">47.7%</p>
+                    </div>
+                </div>
+                <div class="info-card">
+                    <h3 class="text-base font-semibold text-[#415A77] mb-2">Обновленный план</h3>
+                    <div class="relative w-full h-24 mx-auto mb-2">
+                        <canvas id="updatedMarginChart"></canvas>
+                         <p class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/4 text-xl font-bold text-[#0D1B2A]">49.3%</p>
+                    </div>
+                </div>
+                <div class="info-card">
+                    <h3 class="text-base font-semibold text-[#415A77] mb-2">Факт</h3>
+                    <div class="relative w-full h-24 mx-auto mb-2">
+                        <canvas id="actualMarginChart"></canvas>
+                         <p class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/4 text-xl font-bold text-[#0D1B2A]">48.9%</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mt-8 bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold text-center text-[#0D1B2A] mb-4">Вклад брендов в общие показатели (Факт)</h2>
+            <p class="text-center text-[#415A77] mb-4 max-w-2xl mx-auto text-sm">Доля каждого бренда в фактической выручке и валовой прибыли. Обратите внимание, что большая часть выручки приходится на бренды PICOOOC и XD DESIGN.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <h3 class="text-lg font-semibold text-center mb-2">Доля в Выручке</h3>
+                    <div class="chart-container h-72 md:h-80 max-h-96">
+                        <canvas id="brandRevenueDonut"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-center mb-2">Доля в Валовой прибыли</h3>
+                    <div class="chart-container h-72 md:h-80 max-h-96">
+                        <canvas id="brandGrossProfitDonut"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mt-8 bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold text-center text-[#0D1B2A] mb-4">Сравнение План vs. Факт по брендам</h2>
+            <p class="text-center text-[#415A77] mb-4 max-w-2xl mx-auto text-sm">Эта гистограмма показывает, какие бренды перевыполнили план, а какие нет. Красный цвет (Факт) выше синего (План) указывает на перевыполнение плана.</p>
+            <div class="chart-container h-96 md:h-[500px] max-h-[600px]">
+                <canvas id="brandComparisonBarChart"></canvas>
+            </div>
+        </section>
+
+        <section class="mt-8 bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold text-center text-[#0D1B2A] mb-4">Детализация переменных расходов</h2>
+            <p class="text-center text-[#415A77] mb-4 max-w-2xl mx-auto text-sm">Доля каждой статьи расходов в общих переменных расходах.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <h3 class="text-lg font-semibold text-center mb-2">План</h3>
+                    <p class="text-center font-bold text-lg text-[#0D1B2A] mt-1">10 396 742 ₽</p>
+                    <div class="chart-container h-72 md:h-80 max-h-96">
+                        <canvas id="variableExpensesPlanDonut"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-center mb-2">Факт</h3>
+                    <p class="text-center font-bold text-lg text-[#0D1B2A] mt-1">12 672 826 ₽</p>
+                    <div class="chart-container h-72 md:h-80 max-h-96">
+                        <canvas id="variableExpensesFactDonut"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- New block for variable expenses table -->
+        <section class="mt-8 bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl md:text-2xl font-bold text-center text-[#0D1B2A] mb-4">Сводка переменных расходов</h2>
+            <p class="text-center text-[#415A77] mb-4 max-w-2xl mx-auto text-sm">Сравнение плановых и фактических расходов в абсолютных значениях и в процентах от валовой выручки.</p>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200 rounded-lg">
+                    <thead class="bg-gray-50 table-heading">
+                        <tr>
+                            <th scope="col" class="px-2 md:px-6 py-3 text-center text-sm font-bold text-gray-900 uppercase tracking-wider rounded-tl-lg">Статья расходов</th>
+                            <th scope="col" class="px-2 md:px-6 py-3 text-center text-sm font-bold text-gray-900 uppercase tracking-wider">План (₽)</th>
+                            <th scope="col" class="px-2 md:px-6 py-3 text-center text-sm font-bold text-gray-900 uppercase tracking-wider">Факт (₽)</th>
+                            <th scope="col" class="px-2 md:px-6 py-3 text-center text-sm font-bold text-gray-900 uppercase tracking-wider">План<br><span class="text-xs font-normal">(% от ВР)</span></th>
+                            <th scope="col" class="px-2 md:px-6 py-3 text-center text-sm font-bold text-gray-900 uppercase tracking-wider rounded-tr-lg">Факт<br><span class="text-xs font-normal">(% от ВР)</span></th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        <tr class="bg-red-50">
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm font-medium text-gray-900 table-cell">Продукт-маркетинг</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">1 841 629</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">2 109 512</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">4.1%</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">4.5%</td>
+                        </tr>
+                        <tr class="bg-red-50">
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm font-medium text-gray-900 table-cell">Трейд-маркетинг</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">1 203 725</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">1 828 432</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">2.7%</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">3.9%</td>
+                        </tr>
+                        <tr class="bg-red-50">
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm font-medium text-gray-900 table-cell">Стокинг</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">977 972</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">2 059 922</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">2.2%</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">4.4%</td>
+                        </tr>
+                        <tr class="bg-green-50">
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm font-medium text-gray-900 table-cell">Фулфилмент</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">2 120 824</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">1 938 287</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">4.8%</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">4.2%</td>
+                        </tr>
+                        <tr class="bg-green-50">
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm font-medium text-gray-900 table-cell">РКО+Эквайринг</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">520 742</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">519 232</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">1.2%</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">1.1%</td>
+                        </tr>
+                        <tr class="bg-red-50">
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm font-medium text-gray-900 table-cell">Сервис и брак</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">133 221</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">302 376</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">0.3%</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">0.7%</td>
+                        </tr>
+                        <tr>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm font-medium text-gray-900 table-cell">Налоги</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">3 509 815</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">3 655 580</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">7.9%</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">7.9%</td>
+                        </tr>
+                        <tr class="bg-red-50">
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm font-medium text-gray-900 table-cell">Фин Мотивация</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">0</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">153 860</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">0.0%</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">0.3%</td>
+                        </tr>
+                         <tr>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm font-medium text-gray-900 table-cell">Незапланированные убытки</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">88 814</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">105 725</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">0.2%</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-500 text-right table-cell">0.2%</td>
+                        </tr>
+                        <tr class="font-bold bg-gray-100">
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-900 table-cell">Итого:</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-900 text-right table-cell">10 396 742</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-900 text-right table-cell">12 672 826</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-900 text-right table-cell">23.4%</td>
+                            <td class="px-2 md:px-6 py-4 whitespace-nowrap text-xs md:text-sm text-gray-900 text-right table-cell">27.3%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="mt-8 bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold text-center text-[#0D1B2A] mb-4">Детализация постоянных расходов</h2>
+            <p class="text-center text-[#415A77] mb-4 max-w-2xl mx-auto text-sm">Распределение постоянных расходов по статьям.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <h3 class="text-lg font-semibold text-center mb-2">План</h3>
+                    <p class="text-center font-bold text-lg text-[#0D1B2A] mt-1">9 319 865 ₽</p>
+                    <div class="chart-container h-72 md:h-80 max-h-96">
+                        <canvas id="fixedExpensesPlanDonut"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-center mb-2">Факт</h3>
+                    <p class="text-center font-bold text-lg text-[#0D1B2A] mt-1">9 094 291 ₽</p>
+                    <div class="chart-container h-72 md:h-80 max-h-96">
+                        <canvas id="fixedExpensesFactDonut"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Relocated and consolidated key metrics section with new styling -->
+        <section class="mt-8">
+            <h2 class="text-xl font-bold text-center text-[#0D1B2A] mb-4">Ключевые показатели отчета</h2>
+            <div class="bg-white rounded-lg shadow-md p-2 space-y-2">
+                <div class="flex flex-col md:flex-row items-center space-y-2 md:space-y-0 md:space-x-2">
+                    <div class="key-metric-box bg-[#E0E1DD] flex-1">
+                        <span class="metric-name">Выручка</span>
+                        <span class="metric-value">46 389 684</span>
+                    </div>
+                     <div class="key-metric-percent-box bg-[#E0E1DD] min-w-[80px]">
+                        <span class="metric-percent text-transparent">100.00%</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row items-center space-y-2 md:space-y-0 md:space-x-2">
+                    <div class="key-metric-box bg-[#B4C6D9] flex-1">
+                        <span class="metric-name">Валовая прибыль</span>
+                        <span class="metric-value">22 693 752</span>
+                    </div>
+                    <div class="key-metric-percent-box bg-[#B4C6D9] min-w-[80px]">
+                        <span class="metric-percent">48.92%</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row items-center space-y-2 md:space-y-0 md:space-x-2">
+                    <div class="key-metric-box bg-[#415A77] text-white flex-1">
+                        <span class="metric-name">Переменные расходы</span>
+                        <span class="metric-value">12 461 476</span>
+                    </div>
+                    <div class="key-metric-percent-box bg-[#415A77] text-white min-w-[80px]">
+                        <span class="metric-percent">26.86%</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row items-center space-y-2 md:space-y-0 md:space-x-2">
+                    <div class="key-metric-box bg-[#F0F4F8] flex-1">
+                        <span class="metric-name">Маржинальная прибыль</span>
+                        <span class="metric-value">10 232 277</span>
+                    </div>
+                     <div class="key-metric-percent-box bg-[#F0F4F8] min-w-[80px]">
+                        <span class="metric-percent">22.06%</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row items-center space-y-2 md:space-y-0 md:space-x-2">
+                    <div class="key-metric-box bg-[#1B263B] text-white flex-1">
+                        <span class="metric-name">Постоянные расходы</span>
+                        <span class="metric-value">9 094 291</span>
+                    </div>
+                    <div class="key-metric-percent-box bg-[#1B263B] text-white min-w-[80px]">
+                        <span class="metric-percent">19.60%</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row items-center space-y-2 md:space-y-0 md:space-x-2">
+                    <div class="key-metric-box bg-[#4A90E2] text-white flex-1">
+                        <span class="metric-name">Операционная прибыль</span>
+                        <span class="metric-value">1 137 985</span>
+                    </div>
+                    <div class="key-metric-percent-box bg-[#4A90E2] text-white min-w-[80px]">
+                        <span class="metric-percent">2.45%</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- End of new key metrics section -->
+
+        <section class="mt-8">
+             <h2 class="text-xl font-bold text-center text-[#0D1B2A] mb-4">Ключевые выводы</h2>
+             <div class="bg-white rounded-lg shadow-md p-6">
+                <ul class="list-disc pl-5 space-y-2 text-sm text-gray-600">
+                    <li>Фактическая выручка на 4.5% ($2,0 млн) и валовая прибыль на 3.7% ($0,8 млн) превзошли обновленный план.</li>
+                    <li>Несмотря на снижение первоначальных ожиданий, компания успешно адаптировалась и достигла новых целей.</li>
+                    <li>Уровень выручки остается пока на низком урровне, в связи с этим доля простоянных расзодов остается высокой 19,6%</li>
+                    <li>Требуется отдельная программа по контролю за товарным отстатком брендов PICOOC, MIKU Thermo и новых брендов</li>
+                </ul>
+             </div>
+        </section>
+    </div>
+
+    <script>
+        const wrapLabel = (label) => {
+            const maxLength = 16;
+            if (label.length <= maxLength) {
+                return label;
+            }
+            const words = label.split(' ');
+            const lines = [];
+            let currentLine = '';
+            for (const word of words) {
+                if ((currentLine + word).length > maxLength) {
+                    lines.push(currentLine.trim());
+                    currentLine = '';
+                }
+                currentLine += word + ' ';
+            }
+            lines.push(currentLine.trim());
+            return lines;
+        };
+        
+        const tooltipTitleCallback = (tooltipItems) => {
+            const item = tooltipItems[0];
+            let label = item.chart.data.labels[item.dataIndex];
+            if (Array.isArray(label)) {
+                return label.join(' ');
+            } else {
+                return label;
+            }
+        };
+
+        const createComparisonChart = () => {
+            const ctx = document.getElementById('comparisonChart').getContext('2d');
+            const labels = ['Первоначальный план', 'Обновленный план', 'Факт'];
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels.map(wrapLabel),
+                    datasets: [
+                        {
+                            label: 'Выручка',
+                            data: [52.8, 44.4, 46.4],
+                            backgroundColor: '#4A90E2',
+                            borderColor: '#4A90E2',
+                            borderWidth: 1,
+                            borderRadius: 5,
+                        },
+                        {
+                            label: 'Валовая прибыль',
+                            data: [25.2, 21.9, 22.7],
+                            backgroundColor: '#778DA9',
+                            borderColor: '#778DA9',
+                            borderWidth: 1,
+                            borderRadius: 5,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Сумма (млн ₽)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                title: tooltipTitleCallback
+                            }
+                        },
+                        legend: {
+                            position: 'top',
+                        }
+                    }
+                }
+            });
+        };
+
+        const createMarginChart = (canvasId, grossProfit, revenue) => {
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            const margin = grossProfit;
+            const cogs = revenue - grossProfit;
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Валовая прибыль', 'Себестоимость'],
+                    datasets: [{
+                        data: [margin, cogs],
+                        backgroundColor: ['#4A90E2', '#E0E1DD'],
+                        borderWidth: 0,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            enabled: false
+                        }
+                    },
+                    circumference: 180,
+                    rotation: -90,
+                }
+            });
+        };
+
+        const createBrandContributionChart = (canvasId, data, title) => {
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            const labels = ['XD DESIGN', 'PICOOOC', 'MIKU Thermo', 'MIKU СВЧ', 'MIKU Accs', 'Petoneer', 'Chipolo', 'Прочие'];
+            const colors = ['#4A90E2', '#415A77', '#778DA9', '#E0E1DD', '#1B263B', '#A7C4C8', '#D6E2E8', '#F5E6CC'];
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors,
+                        borderWidth: 1,
+                        borderColor: '#ffffff',
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                        },
+                        title: {
+                            display: false,
+                            text: title
+                        },
+                        tooltip: {
+                            callbacks: {
+                                title: tooltipTitleCallback
+                            }
+                        }
+                    }
+                }
+            });
+        };
+
+        const createBrandComparisonBarChart = () => {
+            const ctx = document.getElementById('brandComparisonBarChart').getContext('2d');
+            const labels = ['XD DESIGN', 'PICOOOC', 'MIKU Thermo', 'MIKU СВЧ', 'MIKU Accs', 'Petoneer', 'Chipolo', 'Прочие'];
+            const revenuePlanData = [13354009, 19936407, 3459113, 785641, 2505994, 790278, 375697, 3200000];
+            const revenueFactData = [14273934, 20766458, 3656637, 750687, 2467458, 863584, 338760, 3360237];
+            const grossProfitPlanData = [7047941, 10229000, 1897270, 352557, 1100614, 367133, 165227, 764720];
+            const grossProfitFactData = [7418801, 10259821, 1783877, 301779, 1062488, 395927, 153421, 1347908];
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Выручка (План)',
+                            data: revenuePlanData,
+                            backgroundColor: '#4A90E2',
+                            borderRadius: 5,
+                        },
+                        {
+                            label: 'Выручка (Факт)',
+                            data: revenueFactData,
+                            backgroundColor: '#778DA9',
+                            borderRadius: 5,
+                        },
+                        {
+                            label: 'Валовая прибыль (План)',
+                            data: grossProfitPlanData,
+                            backgroundColor: '#1B263B',
+                            borderRadius: 5,
+                        },
+                        {
+                            label: 'Валовая прибыль (Факт)',
+                            data: grossProfitFactData,
+                            backgroundColor: '#D6E2E8',
+                            borderRadius: 5,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Сумма (₽)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                title: tooltipTitleCallback
+                            }
+                        },
+                        legend: {
+                            position: 'top',
+                        }
+                    }
+                }
+            });
+        };
+
+        const createExpensesDonutChart = (canvasId, data, labels) => {
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            const backgroundColors = [
+                '#4A90E2', '#415A77', '#778DA9', '#E0E1DD', '#1B263B', '#A7C4C8', '#D6E2E8', '#F5E6CC', '#9A8C98', '#99C1B9', '#8D99AE'
+            ];
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: backgroundColors,
+                        borderWidth: 1,
+                        borderColor: '#ffffff',
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                title: tooltipTitleCallback,
+                                label: function(tooltipItem) {
+                                    const label = tooltipItem.label || '';
+                                    const value = tooltipItem.raw;
+                                    const total = tooltipItem.dataset.data.reduce((sum, current) => sum + current, 0);
+                                    const percentage = (value / total * 100).toFixed(1);
+                                    return `${label}: ${value.toLocaleString('ru-RU')} ₽ (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            createComparisonChart();
+            createMarginChart('initialMarginChart', 25.2, 52.8);
+            createMarginChart('updatedMarginChart', 21.9, 44.4);
+            createMarginChart('actualMarginChart', 22.7, 46.4);
+            
+            const revenueFactData = [14273934, 20766458, 3656637, 750687, 2467458, 863584, 338760, 3360237];
+            const grossProfitFactData = [7418801, 10259821, 1783877, 301779, 1062488, 395927, 153421, 1347908];
+            
+            createBrandContributionChart('brandRevenueDonut', revenueFactData, 'Доля в Выручке');
+            createBrandContributionChart('brandGrossProfitDonut', grossProfitFactData, 'Доля в Валовой прибыли');
+            createBrandComparisonBarChart();
+
+            const variableExpensesPlanData = [1841629, 1203725, 977972, 2120824, 520742, 133221, 3509815, 0, 88814];
+            const variableExpensesFactData = [2109512, 1828432, 2059922, 1938287, 519232, 302376, 3655580, 153860, 105725];
+            const variableExpensesLabels = ['Продукт-маркетинг', 'Трейд-маркетинг', 'Стокинг', 'Фулфилмент', 'РКО+Эквайринг', 'Сервис и брак', 'Налоги', 'Фин Мотивация', 'Незапланированные убытки'];
+            
+            createExpensesDonutChart('variableExpensesPlanDonut', variableExpensesPlanData, variableExpensesLabels);
+            createExpensesDonutChart('variableExpensesFactDonut', variableExpensesFactData, variableExpensesLabels);
+
+            const fixedExpensesPlanData = [4610500, 268210, 100000, 939000, 828000, 95000, 266973, 965546, 649669, 590267];
+            const fixedExpensesFactData = [4490250, 320710, 85246, 929893, 798156, 62499, 276690, 895059, 620715, 615073];
+            const fixedExpensesLabels = ['ФОТ', 'Административные расходы', 'Развитие бизнеса', 'Логистическая инфраструктура', 'Аренда + обеспечение офиса', 'Нефинансовая мотивация', 'Технологии', 'Аренда + обеспечение ОЦ', 'Постоянная налоговая нагрузка', 'Финансовые операции'];
+            
+            createExpensesDonutChart('fixedExpensesPlanDonut', fixedExpensesPlanData, fixedExpensesLabels);
+            createExpensesDonutChart('fixedExpensesFactDonut', fixedExpensesFactData, fixedExpensesLabels);
+        });
+    </script>
+</body>
+</html>
